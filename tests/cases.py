@@ -404,7 +404,7 @@ TEST_CASES = [
                 Author(first="Tong", last="Zhu"),
             ],
             title="Exploring the Chemical Space of Linear Alkane Pyrolysis via Deep Potential GENerator",
-            journal="Energy Fuels",
+            journal="Energy & Fuels",
             year=2021,
             volume=35,
             issue=1,

@@ -99,21 +99,29 @@ class Reference:
         if journal_title.startswith("Npj"):
             # special case
             journal_title = journal_title.replace("Npj", "npj")
-        abbr = abbreviator(journal_title, remove_part=True)
+        # Append a trailing space to work around a pyiso4 IndexError when a
+        # truncated final token (e.g. "Cogn Comput") matches a longer LTWA
+        # replacement (e.g. "comput.").
+        abbr = abbreviator(f"{journal_title} ", remove_part=True).strip()
         # remove slash in the abbr
         abbr = abbr.replace("/", "")
         # workaround to fix the missing E, e.g. Phys. Rev. E
         # https://github.com/pierre-24/pyiso4/issues/13
         # Example: 10.1103/PhysRevE.108.055310
-        if self.journal.title().endswith(" E") and not abbr.endswith(" E"):
+        if journal_title.endswith(" E") and not abbr.endswith(" E"):
             abbr += " E"
-        if abbr.replace(",", ".") == self.journal.title():
-            # assume it is already abbreviated, cannot handle cases like "J. Chem. Phys."
-            # https://github.com/pierre-24/pyiso4/issues/11
-            # Example: 10.1021/acs.jpcc.3c05522
-            # when it contains ., it may not be abbreviated
-            # Example: 10.1021/acs.jpcb.3c05928
-            return self.journal.title()
+        # pyiso4 converts existing periods into commas (and may emit ".,") when
+        # given an already-abbreviated title such as "Cogn. Comput." or
+        # "npj Artif. Intell." (https://github.com/pierre-24/pyiso4/issues/11).
+        if abbr.replace(".,", ".").replace(",", ".") == journal_title:
+            return journal_title
+        # Strip redundant commas left after abbreviated words when the input
+        # used periods to separate sections (e.g. "The journal of physical
+        # chemistry. A" -> "J. Phys. Chem. A").
+        abbr = abbr.replace(".,", ".")
+        # pyiso4's bundled LTWA lacks the official ISO 4 "cheminformat-" ->
+        # "cheminform." abbreviation (e.g. Journal of Cheminformatics).
+        abbr = re.sub(r"\bCheminformatics\b", "Cheminform.", abbr)
         return abbr
 
     @property
