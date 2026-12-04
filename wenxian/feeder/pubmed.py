@@ -165,6 +165,16 @@ class Pubmed(Feeder):
 
         if rets["journal"] == "Physical chemistry chemical physics : PCCP":
             rets["journal"] = "Physical chemistry chemical physics"
+        elif rets["journal"] is not None and rets["journal"].endswith(
+            " : an Institute of Physics journal"
+        ):
+            # PubMed appends ": an Institute of Physics journal" to IOP titles,
+            # which causes pyiso4 to emit a bogus "Inst. Phys. J." suffix.
+            rets["journal"] = rets["journal"].removesuffix(
+                " : an Institute of Physics journal"
+            )
+            if rets["journal"] == "Journal of physics. Condensed matter":
+                rets["journal"] = "Journal of Physics: Condensed Matter"
 
         author = []
         for aa in tree.findall(self.PUBMED_PATH["author"]):

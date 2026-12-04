@@ -74,10 +74,13 @@ class Crossref(Feeder):
             year = m["published-online"]["date-parts"][0][0]
         else:
             year = None
-        if m.get("short-container-title"):
-            journal = html.unescape(m["short-container-title"][0])
-        elif m.get("container-title"):
+        # Prefer the full container title so pyiso4 receives unabbreviated
+        # journal names; short-container-title often contains partial or
+        # punctuated abbreviations that pyiso4 mishandles.
+        if m.get("container-title"):
             journal = html.unescape(m["container-title"][0])
+        elif m.get("short-container-title"):
+            journal = html.unescape(m["short-container-title"][0])
         else:
             journal = None
 
